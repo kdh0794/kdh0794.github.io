@@ -52,3 +52,4 @@ jobs:
           git add -- "$note"
           git commit -m "Add $note"
           git push origin HEAD:main
+          printf '[방금 만든 글 편집하기](%s/%s/edit/main/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$note" >> "$GITHUB_STEP_SUMMARY"
