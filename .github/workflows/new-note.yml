@@ -1,0 +1,54 @@
+name: 공부 기록 만들기
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: 글 종류
+        type: choice
+        required: true
+        options:
+          - til
+          - troubleshooting
+          - retrospective
+      filename:
+        description: 확장자 없는 파일 이름 (예 2026-12-22 또는 week-01)
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  create-note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: 양식으로 새 글 만들기
+        shell: bash
+        env:
+          CATEGORY: ${{ inputs.category }}
+          FILENAME: ${{ inputs.filename }}
+        run: |
+          if [[ ! "$CATEGORY" =~ ^(til|troubleshooting|retrospective)$ ||
+                ! "$FILENAME" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "파일 이름에는 영문 소문자, 숫자, 하이픈을 사용하세요."
+            exit 1
+          fi
+
+          note="$CATEGORY/$FILENAME.md"
+          if [[ -e "$note" ]]; then
+            echo "이미 있는 글입니다. 기존 파일을 열어 수정하세요."
+            exit 1
+          fi
+
+          mkdir -p "$CATEGORY"
+          cp "_templates/$CATEGORY.md" "$note"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$note"
+          git commit -m "Add $note"
+          git push origin HEAD:main
