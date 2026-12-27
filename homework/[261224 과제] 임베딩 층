@@ -1,0 +1,70 @@
+# 1. GloVe에서 시작해 임베딩 층도 함께 학습
+model_glove = build_model("glove")
+history_glove = train(model_glove)
+
+[결과]
+epoch  1 : test acc 0.6231
+epoch  2 : test acc 0.6976
+epoch  3 : test acc 0.7234
+epoch  4 : test acc 0.7496
+epoch  5 : test acc 0.7595
+epoch  6 : test acc 0.7239
+epoch  7 : test acc 0.7375
+epoch  8 : test acc 0.7403
+epoch  9 : test acc 0.7431
+epoch 10 : test acc 0.7309
+최고 정확도 : 0.7595 (epoch 5)
+
+# 2. GloVe에서 시작하고 임베딩 층은 고정
+model_frozen = build_model("glove", freeze=True)
+history_frozen = train(model_frozen)
+
+[결과]
+epoch  1 : test acc 0.5598
+epoch  2 : test acc 0.7000
+epoch  3 : test acc 0.6774
+epoch  4 : test acc 0.7037
+epoch  5 : test acc 0.6878
+epoch  6 : test acc 0.6990
+epoch  7 : test acc 0.7089
+epoch  8 : test acc 0.6967
+epoch  9 : test acc 0.7084
+epoch 10 : test acc 0.7187
+최고 정확도 : 0.7187 (epoch 10)
+
+# 3. 세 설정의 최고 정확도와 에포크 정리
+
+| 임베딩 설정             | 최고 정확도 | 최고 에포크  | 마지막 정확도 (10에포크) |
+| 무작위 시작             | 67.28%     | 8           | 66.39% |
+| GloVe, 임베딩 함께 학습 | 75.95%     | 5           | 73.09% |
+| GloVe, 임베딩 고정      | 71.87%     | 10          | 71.87% |
+
+# 4. neighbors로 이웃 단어 비교
+
+단어: great
+무작위 시작: ['appreciate', 'separation', 'carnage', "'my", 'unpredictable']
+GloVe 함께 학습: ['greatest', 'little', 'much', 'good', 'well']
+GloVe 고정: ['greatest', 'good', 'little', 'much', 'well']
+
+단어: boring
+무작위 시작: ['openly', 'indifference', 'convolutions', 'exasperating', 'bread']
+GloVe 함께 학습: ['tedious', 'dull', 'bored', 'stupid', 'awful']
+GloVe 고정: ['tedious', 'dull', 'bored', 'funny', 'stupid']
+
+단어: actor
+무작위 시작: ['transition', 'breathtaking', 'documentary', 'memorable', 'williams']
+GloVe 함께 학습: ['actress', 'comedian', 'starring', 'starred', 'actors']
+GloVe 고정: ['actress', 'comedian', 'starring', 'starred', 'actors']
+
+- 결과 : 무작위에서는 단어와 상관없는 단어들이 대거 나왔고, GloVe 에서는 임베딩 학습, 고정 둘 다 비슷하지만 함께 학습한 모델에서 좀 더 목표 단어에 맞는 결과가 적절히 나온 것 같다.
+
+# 5. 결과 해석
+- GloVe에서 시작하면 왜 정확도가 달라지는가?
+: Glove는 많은 글에서 미리 학습한 단어 벡터를 사용하는데, 무작위로 시작했을 때는 단어 벡터부터 배워야 하기 때문인 것 같다.
+
+- 임베딩 층을 고정했을 때와 함께 학습했을 때는 왜 차이가 나는가?
+: 임베딩 층을 함께 학습 했을 때는 학습할 때마다 단어 벡터 값도 함께 조정되는데, 고정했을 때는 처음 가져온 GloVe 벡터를 그대로 사용하기 때문이다.
+
+- 최고점이 나온 뒤 에포크가 지날수록 정확도는 어떻게 되는가?
+: 임베딩을 함께 학습한 모델에서 어느 시점에서는 정확도가 떨어지는 것을 볼 수 있는데, 학습 데이터에 맞춰져 평가 데이터에서의 성능이 떨어진 것으로 생각된다.
+ 하지만 고정된 모델에서는 계속해서 올랐고 마지막 10에포크에서도 최고점이기 때문에 더 해봐야 알 수 있을 것 같다.
