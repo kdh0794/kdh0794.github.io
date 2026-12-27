@@ -56,7 +56,7 @@ GloVe 고정: ['tedious', 'dull', 'bored', 'funny', 'stupid']
 GloVe 함께 학습: ['actress', 'comedian', 'starring', 'starred', 'actors']
 GloVe 고정: ['actress', 'comedian', 'starring', 'starred', 'actors']
 
-- 결과 : 무작위에서는 단어와 상관없는 단어들이 대거 나왔고, GloVe 에서는 임베딩 학습, 고정 둘 다 비슷하지만 함께 학습한 모델에서 좀 더 목표 단어에 맞는 결과가 적절히 나온 것 같다.
+- 결과 : 무작위에서는 목표 단어와 상관없는 단어들이 대거 나왔고, GloVe 에서는 임베딩 학습, 고정 둘 다 비슷하지만 함께 학습한 모델에서 좀 더 목표 단어에 맞는 결과가 적절히 나온 것 같다.
 
 # 5. 결과 해석
 - GloVe에서 시작하면 왜 정확도가 달라지는가?
